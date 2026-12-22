@@ -1,0 +1,4 @@
+artifacts/** linguist-generated=true
+web/src/data/*.json linguist-generated=true
+web/pnpm-lock.yaml linguist-generated=true
+Cargo.lock linguist-generated=true

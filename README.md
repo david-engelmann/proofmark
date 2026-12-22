@@ -3,8 +3,10 @@
 **Proof-Gated Non-Associative E-Graph GPU Kernel Superoptimization**
 
 [![CI](https://github.com/david-engelmann/proofmark/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/proofmark/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/proofmark.svg)](https://crates.io/crates/proofmark)
+[![docs.rs](https://docs.rs/proofmark-ptx/badge.svg)](https://docs.rs/proofmark-ptx)
+[![Explorer](https://img.shields.io/badge/explorer-GitHub%20Pages-0ea5e9.svg)](https://david-engelmann.github.io/proofmark/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-green.svg)](https://github.com/david-engelmann/proofmark/releases/tag/v0.1.0)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0-8b5cf6.svg)](lean/lean-toolchain)
 
 `proofmark` couples non-associative IEEE-754 equality saturation (`egglog 3.0.0`) with zero-Mathlib Lean `v4.36.0` formal verification (`PO-01`..`PO-06`), fail-closed RFC 8785 + SHA-256 + Ed25519 proof certificates, and Apache Arrow `60.2` roofline export.
@@ -24,7 +26,7 @@ Post-hoc PTX verifiers such as **TensorLean** (`arXiv:2612.05654`) audit hand-wr
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     PTX["Triton / nvcc PTX ISA 8.x"] --> Parser["proofmark-ptx (zero-copy lifter)"]
     Parser --> IR["KernelIR (SSA + loop summaries)"]
     EGraph["proofmark-egraph (egglog 3.0.0 non-assoc FloatTree)"] -->|"candidate PTX"| Parser
@@ -38,6 +40,8 @@ flowchart LR
 ```
 
 ## Quickstart (Fresh Clone, `$0` Offline)
+
+> **CLI Install:** You can also install the published Rust CLI directly with `cargo install proofmark` (requires Lean `v4.36.0` on `PATH` for `--paranoid` verification).
 
 ```bash
 git clone https://github.com/david-engelmann/proofmark.git
