@@ -1,0 +1,10 @@
+name = "proofmark"
+version = "0.1.0"
+defaultTargets = ["Proofmark", "proofmark-verify"]
+
+[[lean_lib]]
+name = "Proofmark"
+
+[[lean_exe]]
+name = "proofmark-verify"
+root = "Main"
