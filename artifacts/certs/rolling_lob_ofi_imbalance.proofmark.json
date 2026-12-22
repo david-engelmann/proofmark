@@ -1,0 +1,39 @@
+{
+  "payload": {
+    "schema": "proofmark.cert.v1",
+    "kernel_id": "rolling_lob_ofi_imbalance",
+    "source_hash": "847b525382ea278a46fbb328ad293d0948c78b6bda54ddac2b01f9813910ee53",
+    "ptx_sha256": "847b525382ea278a46fbb328ad293d0948c78b6bda54ddac2b01f9813910ee53",
+    "sm_target": "sm_90a",
+    "lean_theorem_digest": "38e587beb204b49a95dfae380c7173d286f5bc0401d65e037e247a8f727fb9c5",
+    "precondition_witness": {
+      "b": 37,
+      "m": 129,
+      "n": 257,
+      "k": 513,
+      "tp_degree": 2,
+      "block_dim_x": 128
+    },
+    "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+    "tree_signature": "fixed_window_tree_d5",
+    "tree_depth": 5,
+    "fp_format": "fp32",
+    "error_bound_formula": "(1 + 2^-24)^5",
+    "obligations_passed": [
+      "PO-01",
+      "PO-02",
+      "PO-03",
+      "PO-04",
+      "PO-05",
+      "PO-06"
+    ],
+    "axioms_used": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "payload_jcs_sha256": "e9cb6eb47716e524d786c541df01ff0be24f04608d4ed24c6f8ce2d2fc0e0667",
+  "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+  "signature_hex": "ea95ca808f547b3067871b9d9958a2aa5862377684b006818fd3504fd2a54db3b84fabfb975789671fdb4f147356531d92e7ee855300bd5140f1ced5c5989e05"
+}

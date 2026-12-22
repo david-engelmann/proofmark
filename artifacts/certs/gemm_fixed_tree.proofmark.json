@@ -1,0 +1,39 @@
+{
+  "payload": {
+    "schema": "proofmark.cert.v1",
+    "kernel_id": "gemm_fixed_tree",
+    "source_hash": "4cdaa9a794609958e275f627e9a47b15fdf753d4fad232e5549715471ddb176f",
+    "ptx_sha256": "4cdaa9a794609958e275f627e9a47b15fdf753d4fad232e5549715471ddb176f",
+    "sm_target": "sm_90a",
+    "lean_theorem_digest": "c9e816fcc2109d0d880e633585b02ec74c8ed490a3e5ce87e3250c46405029eb",
+    "precondition_witness": {
+      "b": 37,
+      "m": 129,
+      "n": 257,
+      "k": 513,
+      "tp_degree": 2,
+      "block_dim_x": 128
+    },
+    "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+    "tree_signature": "fixed_k_tree_d9_fma",
+    "tree_depth": 9,
+    "fp_format": "fp32",
+    "error_bound_formula": "(1 + 2^-24)^9",
+    "obligations_passed": [
+      "PO-01",
+      "PO-02",
+      "PO-03",
+      "PO-04",
+      "PO-05",
+      "PO-06"
+    ],
+    "axioms_used": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "payload_jcs_sha256": "039773bc0ddc546f2eaddf207bc1e1eedc083fa68fbe5934521175b92e6893a5",
+  "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+  "signature_hex": "8ec1b73185cb9dd417a52f7009df46f25a9739f950ab2f085e5bf3121b75442a99fb0bbe7f8b4873e4b4d5c013c5b13a0f1848221290dcb660cf01ca29695607"
+}

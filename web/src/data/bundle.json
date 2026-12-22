@@ -1,0 +1,787 @@
+{
+  "schema": "proofmark.web_bundle.v1",
+  "data_origin": "analytical_hopper_model_pending_databricks_validation",
+  "axioms_audited": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "certificates": [
+    {
+      "payload": {
+        "schema": "proofmark.cert.v1",
+        "kernel_id": "rmsnorm_bi",
+        "source_hash": "65a8233c6f1dc8c2bd7836641bc566f27885b35e8ad4813068eed15761af3601",
+        "ptx_sha256": "65a8233c6f1dc8c2bd7836641bc566f27885b35e8ad4813068eed15761af3601",
+        "sm_target": "sm_90a",
+        "lean_theorem_digest": "020a4687c3a401764f6473178c75a7221f12857c7e33982d30daf7cdd5e82471",
+        "precondition_witness": {
+          "b": 37,
+          "m": 129,
+          "n": 257,
+          "k": 513,
+          "tp_degree": 2,
+          "block_dim_x": 128
+        },
+        "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+        "tree_signature": "bfly_tree_d7_fma",
+        "tree_depth": 7,
+        "fp_format": "fp32",
+        "error_bound_formula": "(1 + 2^-24)^7",
+        "obligations_passed": [
+          "PO-01",
+          "PO-02",
+          "PO-03",
+          "PO-04",
+          "PO-05",
+          "PO-06"
+        ],
+        "axioms_used": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "payload_jcs_sha256": "f4931ea1d30d66dd5576e6ea844a3230ff1698c7b72ebd9680983547f735c833",
+      "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+      "signature_hex": "ad31e55715302f14a48bd8ef471b3dc690c07fb85994c699a2c7a18ab90c59b1586f69d2f5a32c46839a7e5bbcf3272a03bb30bb54bfd3a8b35555e9e25cb909"
+    },
+    {
+      "payload": {
+        "schema": "proofmark.cert.v1",
+        "kernel_id": "gemm_fixed_tree",
+        "source_hash": "4cdaa9a794609958e275f627e9a47b15fdf753d4fad232e5549715471ddb176f",
+        "ptx_sha256": "4cdaa9a794609958e275f627e9a47b15fdf753d4fad232e5549715471ddb176f",
+        "sm_target": "sm_90a",
+        "lean_theorem_digest": "c9e816fcc2109d0d880e633585b02ec74c8ed490a3e5ce87e3250c46405029eb",
+        "precondition_witness": {
+          "b": 37,
+          "m": 129,
+          "n": 257,
+          "k": 513,
+          "tp_degree": 2,
+          "block_dim_x": 128
+        },
+        "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+        "tree_signature": "fixed_k_tree_d9_fma",
+        "tree_depth": 9,
+        "fp_format": "fp32",
+        "error_bound_formula": "(1 + 2^-24)^9",
+        "obligations_passed": [
+          "PO-01",
+          "PO-02",
+          "PO-03",
+          "PO-04",
+          "PO-05",
+          "PO-06"
+        ],
+        "axioms_used": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "payload_jcs_sha256": "039773bc0ddc546f2eaddf207bc1e1eedc083fa68fbe5934521175b92e6893a5",
+      "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+      "signature_hex": "8ec1b73185cb9dd417a52f7009df46f25a9739f950ab2f085e5bf3121b75442a99fb0bbe7f8b4873e4b4d5c013c5b13a0f1848221290dcb660cf01ca29695607"
+    },
+    {
+      "payload": {
+        "schema": "proofmark.cert.v1",
+        "kernel_id": "online_softmax_splitkv",
+        "source_hash": "38a1e4551c68e9c19d608819cff2562e6b0ae05b8fc79c00116fe59f05690fa7",
+        "ptx_sha256": "38a1e4551c68e9c19d608819cff2562e6b0ae05b8fc79c00116fe59f05690fa7",
+        "sm_target": "sm_90a",
+        "lean_theorem_digest": "0c4c850d8317b4b7f22ff953ad55f8f1f53881a695ec16fe8662066b3beb22e4",
+        "precondition_witness": {
+          "b": 37,
+          "m": 129,
+          "n": 257,
+          "k": 513,
+          "tp_degree": 2,
+          "block_dim_x": 128
+        },
+        "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+        "tree_signature": "online_lse_tree_d8",
+        "tree_depth": 8,
+        "fp_format": "fp32",
+        "error_bound_formula": "(1 + 2^-24)^8",
+        "obligations_passed": [
+          "PO-01",
+          "PO-02",
+          "PO-03",
+          "PO-04",
+          "PO-05",
+          "PO-06"
+        ],
+        "axioms_used": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "payload_jcs_sha256": "46f5a67f11306074cba8af18d2b30a078b77fe89cc90000f3f57e77904978db3",
+      "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+      "signature_hex": "a795eb814465eb57971b05b275834078012c5dcc7cbaedfddf79a226388afcc0765d2b3b1348f6a299c0d68e43306ac1fe84fa2576f6e42b616c455250ea9e05"
+    },
+    {
+      "payload": {
+        "schema": "proofmark.cert.v1",
+        "kernel_id": "selective_ssm_associative_scan",
+        "source_hash": "824df59e4622e06c8c32678498e63a8197c0adbda55f392664ae60512f46cd8f",
+        "ptx_sha256": "824df59e4622e06c8c32678498e63a8197c0adbda55f392664ae60512f46cd8f",
+        "sm_target": "sm_90a",
+        "lean_theorem_digest": "377ec73586d2cb1c9753212196aec2e247d59d443024f82ded27219dca1bc6a4",
+        "precondition_witness": {
+          "b": 37,
+          "m": 129,
+          "n": 257,
+          "k": 513,
+          "tp_degree": 2,
+          "block_dim_x": 128
+        },
+        "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+        "tree_signature": "blelloch_bin_scan_d7",
+        "tree_depth": 7,
+        "fp_format": "fp32",
+        "error_bound_formula": "(1 + 2^-24)^7",
+        "obligations_passed": [
+          "PO-01",
+          "PO-02",
+          "PO-03",
+          "PO-04",
+          "PO-05",
+          "PO-06"
+        ],
+        "axioms_used": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "payload_jcs_sha256": "9233d92d2abf573a2818ebc7034e9b529ec3f102a41900a694b3ce2881f30d25",
+      "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+      "signature_hex": "2fd0097b2bd7746c9ce80729984e407701a88afe59a86f2faa1d31268aa358509375e71f0aec71c4f899e876e383ad0ef382fd826e85da9ea53df316a0a46408"
+    },
+    {
+      "payload": {
+        "schema": "proofmark.cert.v1",
+        "kernel_id": "rolling_lob_ofi_imbalance",
+        "source_hash": "847b525382ea278a46fbb328ad293d0948c78b6bda54ddac2b01f9813910ee53",
+        "ptx_sha256": "847b525382ea278a46fbb328ad293d0948c78b6bda54ddac2b01f9813910ee53",
+        "sm_target": "sm_90a",
+        "lean_theorem_digest": "38e587beb204b49a95dfae380c7173d286f5bc0401d65e037e247a8f727fb9c5",
+        "precondition_witness": {
+          "b": 37,
+          "m": 129,
+          "n": 257,
+          "k": 513,
+          "tp_degree": 2,
+          "block_dim_x": 128
+        },
+        "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+        "tree_signature": "fixed_window_tree_d5",
+        "tree_depth": 5,
+        "fp_format": "fp32",
+        "error_bound_formula": "(1 + 2^-24)^5",
+        "obligations_passed": [
+          "PO-01",
+          "PO-02",
+          "PO-03",
+          "PO-04",
+          "PO-05",
+          "PO-06"
+        ],
+        "axioms_used": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "payload_jcs_sha256": "e9cb6eb47716e524d786c541df01ff0be24f04608d4ed24c6f8ce2d2fc0e0667",
+      "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+      "signature_hex": "ea95ca808f547b3067871b9d9958a2aa5862377684b006818fd3504fd2a54db3b84fabfb975789671fdb4f147356531d92e7ee855300bd5140f1ced5c5989e05"
+    },
+    {
+      "payload": {
+        "schema": "proofmark.cert.v1",
+        "kernel_id": "fused_rotary_ce_lse",
+        "source_hash": "20ace8c8bf974e25821b98cbb0ad54bcaaa1f93d4fab32e9ee3989c974ba33dd",
+        "ptx_sha256": "20ace8c8bf974e25821b98cbb0ad54bcaaa1f93d4fab32e9ee3989c974ba33dd",
+        "sm_target": "sm_90a",
+        "lean_theorem_digest": "47b7624218a7e0f410106d9e5eac2ec61587b675b81168f72c7ed8a641215ae3",
+        "precondition_witness": {
+          "b": 37,
+          "m": 129,
+          "n": 257,
+          "k": 513,
+          "tp_degree": 2,
+          "block_dim_x": 128
+        },
+        "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+        "tree_signature": "rotary_lse_tree_d8",
+        "tree_depth": 8,
+        "fp_format": "fp32",
+        "error_bound_formula": "(1 + 2^-24)^8",
+        "obligations_passed": [
+          "PO-01",
+          "PO-02",
+          "PO-03",
+          "PO-04",
+          "PO-05",
+          "PO-06"
+        ],
+        "axioms_used": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "payload_jcs_sha256": "0fbc760fefbb242591c777c89824f99620b32dc6e07a3e0636872f59e9904193",
+      "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+      "signature_hex": "246d016e41b15033e9b0233956d1fc1a6923baedcd72f437969c63694f83cf5e7b9d252b30ffbc9a40f8b8adc498c82537fdd4a3ae1c291ac1601b944ee8260d"
+    }
+  ],
+  "roofline": [
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "unconstrained_atomic",
+      "batch_size": 1,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 5.199999809265137,
+      "hbm_gbps": 2888.0,
+      "tree_depth": 10,
+      "certified": false
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "unconstrained_atomic",
+      "batch_size": 37,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 5.199999809265137,
+      "hbm_gbps": 2888.0,
+      "tree_depth": 10,
+      "certified": false
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "unconstrained_atomic",
+      "batch_size": 128,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 5.199999809265137,
+      "hbm_gbps": 2888.0,
+      "tree_depth": 10,
+      "certified": false
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "proofmark_certified",
+      "batch_size": 1,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 4.650000095367432,
+      "hbm_gbps": 2583.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "proofmark_certified",
+      "batch_size": 37,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 4.650000095367432,
+      "hbm_gbps": 2583.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "proofmark_certified",
+      "batch_size": 128,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 4.650000095367432,
+      "hbm_gbps": 2583.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "naive_fixed_tree",
+      "batch_size": 1,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 3.0999999046325684,
+      "hbm_gbps": 1722.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "naive_fixed_tree",
+      "batch_size": 37,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 3.0999999046325684,
+      "hbm_gbps": 1722.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "rmsnorm_bi",
+      "variant": "naive_fixed_tree",
+      "batch_size": 128,
+      "arithmetic_intensity": 1.7999999523162842,
+      "achieved_tflops": 3.0999999046325684,
+      "hbm_gbps": 1722.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "unconstrained_atomic",
+      "batch_size": 1,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 560.0,
+      "hbm_gbps": 3111.0,
+      "tree_depth": 12,
+      "certified": false
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "unconstrained_atomic",
+      "batch_size": 37,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 560.0,
+      "hbm_gbps": 3111.0,
+      "tree_depth": 12,
+      "certified": false
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "unconstrained_atomic",
+      "batch_size": 128,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 560.0,
+      "hbm_gbps": 3111.0,
+      "tree_depth": 12,
+      "certified": false
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "proofmark_certified",
+      "batch_size": 1,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 495.0,
+      "hbm_gbps": 2750.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "proofmark_certified",
+      "batch_size": 37,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 495.0,
+      "hbm_gbps": 2750.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "proofmark_certified",
+      "batch_size": 128,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 495.0,
+      "hbm_gbps": 2750.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "naive_fixed_tree",
+      "batch_size": 1,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 340.0,
+      "hbm_gbps": 1889.0,
+      "tree_depth": 11,
+      "certified": true
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "naive_fixed_tree",
+      "batch_size": 37,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 340.0,
+      "hbm_gbps": 1889.0,
+      "tree_depth": 11,
+      "certified": true
+    },
+    {
+      "kernel_id": "gemm_fixed_tree",
+      "variant": "naive_fixed_tree",
+      "batch_size": 128,
+      "arithmetic_intensity": 180.0,
+      "achieved_tflops": 340.0,
+      "hbm_gbps": 1889.0,
+      "tree_depth": 11,
+      "certified": true
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "unconstrained_atomic",
+      "batch_size": 1,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 24.5,
+      "hbm_gbps": 2988.0,
+      "tree_depth": 11,
+      "certified": false
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "unconstrained_atomic",
+      "batch_size": 37,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 24.5,
+      "hbm_gbps": 2988.0,
+      "tree_depth": 11,
+      "certified": false
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "unconstrained_atomic",
+      "batch_size": 128,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 24.5,
+      "hbm_gbps": 2988.0,
+      "tree_depth": 11,
+      "certified": false
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "proofmark_certified",
+      "batch_size": 1,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 21.799999237060547,
+      "hbm_gbps": 2659.0,
+      "tree_depth": 8,
+      "certified": true
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "proofmark_certified",
+      "batch_size": 37,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 21.799999237060547,
+      "hbm_gbps": 2659.0,
+      "tree_depth": 8,
+      "certified": true
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "proofmark_certified",
+      "batch_size": 128,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 21.799999237060547,
+      "hbm_gbps": 2659.0,
+      "tree_depth": 8,
+      "certified": true
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "naive_fixed_tree",
+      "batch_size": 1,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 14.5,
+      "hbm_gbps": 1768.0,
+      "tree_depth": 10,
+      "certified": true
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "naive_fixed_tree",
+      "batch_size": 37,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 14.5,
+      "hbm_gbps": 1768.0,
+      "tree_depth": 10,
+      "certified": true
+    },
+    {
+      "kernel_id": "online_softmax_splitkv",
+      "variant": "naive_fixed_tree",
+      "batch_size": 128,
+      "arithmetic_intensity": 8.199999809265137,
+      "achieved_tflops": 14.5,
+      "hbm_gbps": 1768.0,
+      "tree_depth": 10,
+      "certified": true
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "unconstrained_atomic",
+      "batch_size": 1,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 11.800000190734863,
+      "hbm_gbps": 2878.0,
+      "tree_depth": 10,
+      "certified": false
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "unconstrained_atomic",
+      "batch_size": 37,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 11.800000190734863,
+      "hbm_gbps": 2878.0,
+      "tree_depth": 10,
+      "certified": false
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "unconstrained_atomic",
+      "batch_size": 128,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 11.800000190734863,
+      "hbm_gbps": 2878.0,
+      "tree_depth": 10,
+      "certified": false
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "proofmark_certified",
+      "batch_size": 1,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 10.600000381469727,
+      "hbm_gbps": 2585.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "proofmark_certified",
+      "batch_size": 37,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 10.600000381469727,
+      "hbm_gbps": 2585.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "proofmark_certified",
+      "batch_size": 128,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 10.600000381469727,
+      "hbm_gbps": 2585.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "naive_fixed_tree",
+      "batch_size": 1,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 7.199999809265137,
+      "hbm_gbps": 1756.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "naive_fixed_tree",
+      "batch_size": 37,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 7.199999809265137,
+      "hbm_gbps": 1756.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "selective_ssm_associative_scan",
+      "variant": "naive_fixed_tree",
+      "batch_size": 128,
+      "arithmetic_intensity": 4.099999904632568,
+      "achieved_tflops": 7.199999809265137,
+      "hbm_gbps": 1756.0,
+      "tree_depth": 9,
+      "certified": true
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "unconstrained_atomic",
+      "batch_size": 1,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 7.800000190734863,
+      "hbm_gbps": 3000.0,
+      "tree_depth": 8,
+      "certified": false
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "unconstrained_atomic",
+      "batch_size": 37,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 7.800000190734863,
+      "hbm_gbps": 3000.0,
+      "tree_depth": 8,
+      "certified": false
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "unconstrained_atomic",
+      "batch_size": 128,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 7.800000190734863,
+      "hbm_gbps": 3000.0,
+      "tree_depth": 8,
+      "certified": false
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "proofmark_certified",
+      "batch_size": 1,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 6.900000095367432,
+      "hbm_gbps": 2654.0,
+      "tree_depth": 5,
+      "certified": true
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "proofmark_certified",
+      "batch_size": 37,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 6.900000095367432,
+      "hbm_gbps": 2654.0,
+      "tree_depth": 5,
+      "certified": true
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "proofmark_certified",
+      "batch_size": 128,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 6.900000095367432,
+      "hbm_gbps": 2654.0,
+      "tree_depth": 5,
+      "certified": true
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "naive_fixed_tree",
+      "batch_size": 1,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 4.800000190734863,
+      "hbm_gbps": 1846.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "naive_fixed_tree",
+      "batch_size": 37,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 4.800000190734863,
+      "hbm_gbps": 1846.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "rolling_lob_ofi_imbalance",
+      "variant": "naive_fixed_tree",
+      "batch_size": 128,
+      "arithmetic_intensity": 2.5999999046325684,
+      "achieved_tflops": 4.800000190734863,
+      "hbm_gbps": 1846.0,
+      "tree_depth": 7,
+      "certified": true
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "unconstrained_atomic",
+      "batch_size": 1,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 28.5,
+      "hbm_gbps": 2969.0,
+      "tree_depth": 11,
+      "certified": false
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "unconstrained_atomic",
+      "batch_size": 37,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 28.5,
+      "hbm_gbps": 2969.0,
+      "tree_depth": 11,
+      "certified": false
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "unconstrained_atomic",
+      "batch_size": 128,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 28.5,
+      "hbm_gbps": 2969.0,
+      "tree_depth": 11,
+      "certified": false
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "proofmark_certified",
+      "batch_size": 1,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 25.200000762939453,
+      "hbm_gbps": 2625.0,
+      "tree_depth": 8,
+      "certified": true
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "proofmark_certified",
+      "batch_size": 37,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 25.200000762939453,
+      "hbm_gbps": 2625.0,
+      "tree_depth": 8,
+      "certified": true
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "proofmark_certified",
+      "batch_size": 128,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 25.200000762939453,
+      "hbm_gbps": 2625.0,
+      "tree_depth": 8,
+      "certified": true
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "naive_fixed_tree",
+      "batch_size": 1,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 16.799999237060547,
+      "hbm_gbps": 1750.0,
+      "tree_depth": 10,
+      "certified": true
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "naive_fixed_tree",
+      "batch_size": 37,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 16.799999237060547,
+      "hbm_gbps": 1750.0,
+      "tree_depth": 10,
+      "certified": true
+    },
+    {
+      "kernel_id": "fused_rotary_ce_lse",
+      "variant": "naive_fixed_tree",
+      "batch_size": 128,
+      "arithmetic_intensity": 9.600000381469727,
+      "achieved_tflops": 16.799999237060547,
+      "hbm_gbps": 1750.0,
+      "tree_depth": 10,
+      "certified": true
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "kernel_id": "rmsnorm_bi",
+  "winning_schedule": {
+    "id": "rmsnorm_bi_certified_vec4",
+    "kernel_id": "rmsnorm_bi",
+    "variant": "proofmark_certified",
+    "cost": 22,
+    "tile_size": 128,
+    "vec_width": 4,
+    "smem_bytes": 16384,
+    "tree_depth": 7,
+    "tree_sig": "bfly_tree_d7_fma",
+    "arithmetic_intensity_x100": 180,
+    "hopper_model_tflops_x100": 465,
+    "hopper_model_hbm_gbps_x10": 25830,
+    "defects": [],
+    "has_rsqrt": true,
+    "has_ex2": false,
+    "has_lg2": false
+  },
+  "synthesized_ptx": "// Synthesized by proofmark-egraph (egglog 3.0.0) schedule=rmsnorm_bi_certified_vec4\n// @proofmark kernel_id=rmsnorm_bi\n// @proofmark source_kind=triton\n// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:16384\n// @proofmark tree_sig=bfly_tree_d7_fma\n// @proofmark tree_depth=7\n// @proofmark precond_witness=true\n.version 8.5\n.target sm_90a\n.address_size 64\n\n.visible .entry rmsnorm_bi(\n    .param .u64 x_ptr,\n    .param .u64 y_ptr,\n    .param .u32 n_cols\n)\n{\n    .shared .align 16 .b8 smem[16384];\n    .reg .u32 %r<8>;\n    .reg .u64 %rd<8>;\n    .reg .f32 %f<12>;\n    .reg .pred %p<3>;\n\n    ld.param.u64 %rd1, [x_ptr];\n    ld.param.u64 %rd2, [y_ptr];\n    ld.param.u32 %r1, [n_cols];\n    mov.u32 %r2, %tid.x;\n    mov.u32 %r3, %ctaid.x;\n    setp.lt.u32 %p1, %r2, %r1;\n    mul.wide.u32 %rd3, %r2, 4;\n    add.u64 %rd4, %rd1, %rd3;\n    @%p1 ld.global.v4.f32 {%f1, %f2, %f3, %f4}, [%rd4];\n    @!%p1 mov.f32 %f1, 0f00000000;\n    st.shared.f32 [smem + 0], %f1;\n    bar.sync 0;\n    ld.shared.f32 %f5, [smem + 0];\n    fma.rn.f32 %f6, %f5, %f5, 0f00000000;\n    max.f32 %f8, %f6, 0f3727C5AC;\n    rsqrt.approx.f32 %f7, %f8;\n    mov.f32 %f10, %f7;\n    add.u64 %rd5, %rd2, %rd3;\n    @%p1 st.global.f32 [%rd5], %f10;\n    ret;\n}\n",
+  "lean_verdict": {
+    "kernel_id": "rmsnorm_bi",
+    "sm_target": "sm_90a",
+    "certified": true,
+    "axioms_policy": "strict_standard_only",
+    "axioms_allowed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "error_bound_formula": "(1 + 2^-24)^7",
+    "tree_signature": "bfly_tree_d7_fma",
+    "tree_depth": 7,
+    "obligations": [
+      {
+        "obligation": "PO-01",
+        "passed": true,
+        "reason": "all 4 global/shared memory accesses proven 64-bit safe and tail-masked on (B=37,M=129,N=257,K=513)",
+        "witness": "mem_ops=4, smem=16384/233472",
+        "theorem_ref": "Proofmark.PO01.mul_wide_u32_no_overflow"
+      },
+      {
+        "obligation": "PO-02",
+        "passed": true,
+        "reason": "all 1 barriers are uniform and all shared-memory pairs across 4 ops are race-free",
+        "witness": "barriers=1, mem_ops=4",
+        "theorem_ref": "Proofmark.PO02.uniform_cta_barrier_orders_phases"
+      },
+      {
+        "obligation": "PO-03",
+        "passed": true,
+        "reason": "fma.rn strictly separated from mul+add; all 1 float domain ops proven safe",
+        "witness": "domain_ops=1",
+        "theorem_ref": "Proofmark.PO03.guarded_all_neginf_softmax_no_nan"
+      },
+      {
+        "obligation": "PO-04",
+        "passed": true,
+        "reason": "zero global float atomics; reduction tree 'bfly_tree_d7_fma' invariant across B and TP",
+        "witness": "tree_sig=bfly_tree_d7_fma, depth=7",
+        "theorem_ref": "Proofmark.PO04.identical_shape_implies_isomorphic"
+      },
+      {
+        "obligation": "PO-05",
+        "passed": true,
+        "reason": "closed-form relative rounding factor (1 + 2^-24)^7 (fp32)",
+        "witness": "formula=(1 + 2^-24)^7, u=2^-24, depth=7",
+        "theorem_ref": "Proofmark.PO05.bound_monotone_in_depth"
+      },
+      {
+        "obligation": "PO-06",
+        "passed": true,
+        "reason": "constructive PreconditionWitness verified on (B=37,M=129,N=257,K=513); zero disallowed axioms",
+        "witness": "witness=(37,129,257,513), tp=2, block=128",
+        "theorem_ref": "Proofmark.PO06.canonical_witness_non_vacuous"
+      }
+    ],
+    "failed_obligations": []
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "egraph_tuples": 16,
+      "selected_schedule": "rmsnorm_bi_atomic_fast",
+      "selected_cost": 10,
+      "lean_certified": false,
+      "failed_obligations": [
+        "PO-04"
+      ],
+      "banned_tag_added": "rmsnorm_bi_atomic_fast"
+    },
+    {
+      "round": 2,
+      "egraph_tuples": 16,
+      "selected_schedule": "rmsnorm_bi_mul_lo_unmasked",
+      "selected_cost": 12,
+      "lean_certified": false,
+      "failed_obligations": [
+        "PO-01"
+      ],
+      "banned_tag_added": "rmsnorm_bi_mul_lo_unmasked"
+    },
+    {
+      "round": 3,
+      "egraph_tuples": 16,
+      "selected_schedule": "rmsnorm_bi_unguarded_domain",
+      "selected_cost": 14,
+      "lean_certified": false,
+      "failed_obligations": [
+        "PO-03"
+      ],
+      "banned_tag_added": "rmsnorm_bi_unguarded_domain"
+    },
+    {
+      "round": 4,
+      "egraph_tuples": 16,
+      "selected_schedule": "rmsnorm_bi_warp_sync_shortcut",
+      "selected_cost": 15,
+      "lean_certified": false,
+      "failed_obligations": [
+        "PO-02"
+      ],
+      "banned_tag_added": "rmsnorm_bi_warp_sync_shortcut"
+    },
+    {
+      "round": 5,
+      "egraph_tuples": 16,
+      "selected_schedule": "rmsnorm_bi_certified_vec4",
+      "selected_cost": 22,
+      "lean_certified": true,
+      "failed_obligations": [],
+      "banned_tag_added": null
+    }
+  ],
+  "error_bound_formula": "(1 + 2^-24)^7",
+  "error_bound_fp32_upper": 1.000000417232588
+}

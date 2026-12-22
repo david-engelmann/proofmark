@@ -1,0 +1,39 @@
+{
+  "payload": {
+    "schema": "proofmark.cert.v1",
+    "kernel_id": "rmsnorm_bi",
+    "source_hash": "65a8233c6f1dc8c2bd7836641bc566f27885b35e8ad4813068eed15761af3601",
+    "ptx_sha256": "65a8233c6f1dc8c2bd7836641bc566f27885b35e8ad4813068eed15761af3601",
+    "sm_target": "sm_90a",
+    "lean_theorem_digest": "020a4687c3a401764f6473178c75a7221f12857c7e33982d30daf7cdd5e82471",
+    "precondition_witness": {
+      "b": 37,
+      "m": 129,
+      "n": 257,
+      "k": 513,
+      "tp_degree": 2,
+      "block_dim_x": 128
+    },
+    "precondition_witness_hash": "ff30598678e18b0661aedb331a61ebf12fe5197cce7eadb74f217749dd3dda43",
+    "tree_signature": "bfly_tree_d7_fma",
+    "tree_depth": 7,
+    "fp_format": "fp32",
+    "error_bound_formula": "(1 + 2^-24)^7",
+    "obligations_passed": [
+      "PO-01",
+      "PO-02",
+      "PO-03",
+      "PO-04",
+      "PO-05",
+      "PO-06"
+    ],
+    "axioms_used": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "payload_jcs_sha256": "f4931ea1d30d66dd5576e6ea844a3230ff1698c7b72ebd9680983547f735c833",
+  "public_key_hex": "1bf3dc668ced31fac83d7353f6c23705241166d276c4221b62197be15334d652",
+  "signature_hex": "ad31e55715302f14a48bd8ef471b3dc690c07fb85994c699a2c7a18ab90c59b1586f69d2f5a32c46839a7e5bbcf3272a03bb30bb54bfd3a8b35555e9e25cb909"
+}
