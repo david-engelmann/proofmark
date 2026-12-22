@@ -1,0 +1,55 @@
+# Hopper (H100 sm_90a) Cost-of-Determinism Pareto Benchmark Workload
+# STATUS: pending_databricks_validation (DO NOT execute automatically; $0 offline gate)
+schema: proofmark.workload.v1
+name: hopper-cost-of-determinism-pareto
+hardware:
+  target_gpu: NVIDIA H100 SXM5 80GB (sm_90a)
+  peak_fp32_tflops_spec: 67.0
+  peak_tf32_tflops_spec: 495.0
+  peak_bf16_tflops_spec: 989.0
+  peak_hbm3_gbps_spec: 3350.0
+  status: pending_databricks_validation
+runtime:
+  python: "3.12"
+  triton: ">=3.0"
+  cuda_toolkit: "12.6"
+  flags:
+    - "--paranoid"
+    - "--audit-axioms"
+shapes:
+  canonical_non_divisible:
+    B: 37
+    M: 129
+    N: 257
+    K: 513
+  sweep_batches: [1, 4, 8, 16, 32, 37, 64, 128]
+  sweep_tp_degrees: [1, 2, 4, 8]
+kernels:
+  - id: rmsnorm_bi
+    variants: [unconstrained_atomic, naive_fixed_tree, proofmark_certified]
+    ptx: fixtures/flagship/01_rmsnorm_bi.ptx
+    cert: artifacts/certs/rmsnorm_bi.proofmark.json
+  - id: gemm_fixed_tree
+    variants: [unconstrained_splitk, naive_fixed_tree, proofmark_certified]
+    ptx: fixtures/flagship/02_gemm_fixed_tree.ptx
+    cert: artifacts/certs/gemm_fixed_tree.proofmark.json
+  - id: online_softmax_splitkv
+    variants: [unconstrained_splitkv, naive_fixed_tree, proofmark_certified]
+    ptx: fixtures/flagship/03_online_softmax_splitkv.ptx
+    cert: artifacts/certs/online_softmax_splitkv.proofmark.json
+  - id: selective_ssm_associative_scan
+    variants: [unconstrained_scan, naive_fixed_tree, proofmark_certified]
+    ptx: fixtures/flagship/04_selective_ssm_associative_scan.ptx
+    cert: artifacts/certs/selective_ssm_associative_scan.proofmark.json
+  - id: rolling_lob_ofi_imbalance
+    variants: [unconstrained_atomic, naive_fixed_tree, proofmark_certified]
+    ptx: fixtures/flagship/05_rolling_lob_ofi_imbalance.ptx
+    cert: artifacts/certs/rolling_lob_ofi_imbalance.proofmark.json
+  - id: fused_rotary_ce_lse
+    variants: [unconstrained_lse, naive_fixed_tree, proofmark_certified]
+    ptx: fixtures/flagship/06_fused_rotary_ce_lse.ptx
+    cert: artifacts/certs/fused_rotary_ce_lse.proofmark.json
+outputs:
+  arrow_ipc: artifacts/roofline_h100_measured.arrow
+  roofline_schema: proofmark.roofline_cert.v1
+  verification_exit_code_on_failure: 2
