@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export PATH="${HOME}/.cargo/bin:${HOME}/.elan/bin:${PATH}"
+
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${REPO_ROOT}"
 
 echo "==> [1/6] Checking repository hygiene (forbidden agent files & ASCII invariants)..."
 TRACKED="$(git ls-files)"
-if printf '%s\n' "${TRACKED}" | grep -Eq '^(\.agents/|\.claude/|\.grok/|\.opencode/|\.pi/|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$|GROK\.md$)'; then
+if printf '%s\n' "${TRACKED}" | grep -Eq '^(\.agents/|\.claude/|\.grok/|\.opencode/|\.pi/|\.cursor/|\.antigravity/|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$|GROK\.md$)'; then
   echo "FAIL: Forbidden agent/IDE files are tracked in git." >&2
   exit 2
 fi
@@ -26,11 +28,22 @@ if [ -f "lean/lakefile.toml" ] || [ -f "lean/lakefile.lean" ]; then
   (
     cd lean
     lake build
-    if grep -RIn --include='*.lean' -E '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)' . | grep -v '--'; then
+    if grep -RIn --include='*.lean' -E '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)' . | grep -v -e '--'; then
       echo "FAIL: Lean proof placeholder detected." >&2
       exit 2
     fi
+    AXIOM_TMP="$(mktemp)"
+    lake env lean AuditAxioms.lean > "${AXIOM_TMP}"
+    lake exe proofmark-verify --audit-axioms "${AXIOM_TMP}"
+    rm -f "${AXIOM_TMP}"
+    lake exe proofmark-verify --self-test
   )
+fi
+
+if [ -f "Cargo.toml" ] && [ -d "fixtures/canary" ]; then
+  echo "==> [3b/6] Running CanarySuite (12/12 convictions) & flagship paranoid verification..."
+  cargo run --quiet -p proofmark -- canary
+  cargo run --quiet -p proofmark -- verify fixtures/flagship/01_rmsnorm_bi.ptx --paranoid >/dev/null
 fi
 
 if [ -f "ocaml/dune-project" ]; then
@@ -45,9 +58,9 @@ fi
 if [ -f "pyproject.toml" ]; then
   echo "==> [5/6] Running Python pytest suite..."
   if [ -d ".venv" ]; then
-    .venv/bin/pytest
+    PYTHONPATH="${REPO_ROOT}/python${PYTHONPATH:+:${PYTHONPATH}}" .venv/bin/pytest
   elif command -v uv >/dev/null 2>&1; then
-    uv run pytest
+    PYTHONPATH="${REPO_ROOT}/python${PYTHONPATH:+:${PYTHONPATH}}" uv run pytest
   fi
 fi
 
@@ -57,7 +70,7 @@ if [ -f "pnpm-workspace.yaml" ] || [ -f "web/package.json" ]; then
     pnpm -r test --if-present
     pnpm -r build
   elif [ -f "web/package.json" ]; then
-    pnpm --dir web test --if-present
+    pnpm --dir web test
     pnpm --dir web build
   fi
 fi

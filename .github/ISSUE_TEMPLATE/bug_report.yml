@@ -1,0 +1,30 @@
+name: Bug Report / Soundness Issue
+description: Report a parser bug, false positive, false negative, or verifier crash.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Clear description of the bug or soundness issue.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproducer (PTX / CLI command)
+      description: Paste the minimal PTX snippet or command that reproduces the issue.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Expected verdict / exit code
+      placeholder: "e.g., PO-02 FAIL, exit code 2"
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Toolchain Versions
+      placeholder: "e.g., macOS 15 arm64, rustc 1.100.0, lean 4.36.0"

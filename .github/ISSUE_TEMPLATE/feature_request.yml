@@ -1,0 +1,17 @@
+name: Feature Request
+description: Propose a new PTX instruction rule, proof obligation, kernel, or UI view.
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Problem & Motivation
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+    validations:
+      required: true

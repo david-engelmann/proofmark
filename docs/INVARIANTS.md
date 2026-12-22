@@ -1,0 +1,21 @@
+# Proof Obligations & Invariant Mapping (`CONTRACT.md`)
+
+Every obligation in [`CONTRACT.md`](../CONTRACT.md) maps to formal Lean `v4.36.0` theorems (zero Mathlib, zero `sorry`/`admit`/`sorryAx`, zero `native_decide`), Rust unit/integration tests, and `CanarySuite` defective PTX convictions that fail closed (`exit 2`).
+
+| Obligation | Contract Requirement | Lean 4.36.0 Theorems / Checker | Rust / Python Enforcement & Tests | CanarySuite Convictions |
+| :--- | :--- | :--- | :--- | :--- |
+| **PO-01** | 64-bit symbolic bounds, `BitVec 32` `mul.lo.s32` wrap conviction, non-divisible tail masks, shared-memory bounds | `Proofmark.PO01.mul_lo_s32_wraps_signed` (`bv_decide`), `mul_lo_s32_wraps_to_zero` (`bv_decide`), `mul_wide_u32_no_overflow`, `mul_wide_s32_nonneg_exact`, `tail_mask_bounds_safe`, `unmasked_vec4_tail_oob_257`, `canonical_dims_tail_non_divisible`, `shared_access_in_bounds`, `checkPO01` | `proofmark_ptx::tests::lifts_canary_defects_accurately`, `proofmark-cli canary` | `c01_split_kv_tail_oob.ptx`, `c02_mul_lo_s32_wrap.ptx`, `c03_unmasked_tail_block.ptx`, `c12_shared_bank_oob.ptx` |
+| **PO-02** | Intra-CTA happens-before race & divergent `bar.sync` / `bar.warp.sync` freedom | `Proofmark.PO02.uniform_cta_barrier_orders_phases`, `warp_sync_cannot_order_cross_warp`, `same_phase_overlap_races`, `checkPO02` | `proofmark_ptx::tests::lifts_canary_defects_accurately`, `proofmark-cli canary` | `c04_raw_smem_race.ptx`, `c05_warpsync_cross_warp_race.ptx`, `c06_divergent_bar_sync.ptx` |
+| **PO-03** | Distinct `fma.rn` vs `mul.rn + add.rn` float semantics & domain safety (`sqrt`/`rsqrt`/`div`/`ex2`/`lg2`, negative FMA variance, all-`-inf` softmax) | `Proofmark.PO03.fma_distinct_from_mul_add`, `fma_negative_variance_exact_rationals`, `all_neginf_softmax_produces_nan`, `guarded_all_neginf_softmax_no_nan`, `checkPO03` | `proofmark_egraph::tests::egglog_forbids_float_associativity_and_fma_conflation`, `proofmark-cli canary` | `c07_fma_neg_var_rsqrt_nan.ptx`, `c08_softmax_all_neginf_nan.ptx`, `c09_fma_mul_add_conflation.ptx` |
+| **PO-04** | Zero global float atomics & batch-size / TP-degree reduction-tree isomorphism | `Proofmark.PO04.add_not_associative`, `fma_shape_distinct_from_mul_add`, `identical_shape_implies_isomorphic`, `checkPO04` | `proofmark_egraph::tests::egglog_forbids_float_associativity_and_fma_conflation`, `tests/test_kernels.py::test_selective_ssm_is_bitwise_batch_invariant`, `test_rolling_lob_ofi_matches_reference_and_is_batch_invariant` | `c10_global_float_atomic.ptx`, `c11_batch_dependent_splitk.ptx` |
+| **PO-05** | Closed-form `(1 + u)^depth` relative round-off error certificate sealed with RFC 8785 + SHA-256 + Ed25519 | `Proofmark.PO05.bound_den_pos`, `bound_ge_one`, `bound_monotone_in_depth`, `checkPO05` | `proofmark_cert::jcs::tests::*`, `proofmark_cert::tests::roundtrip_sign_and_verify`, `rejects_tampered_payload_or_ptx` | Verified on all 6 flagships; fails on `depth == 0` or `depth > 64` |
+| **PO-06** | Zero `sorryAx` / `Lean.trustCompiler` / custom axioms & constructive `PreconditionWitness` on `(B=37, M=129, N=257, K=513)` | `Proofmark.PO06.canonical_witness_non_vacuous`, `allowed_axioms_pass_audit`, `forbidden_axiom_rejected`, `trust_compiler_rejected`, `custom_axiom_rejected`, `checkPO06` | `proofmark_cert::tests::rejects_forbidden_axioms_and_vacuous_witness`, `tests/test_certs.py::test_rejects_sorry_axiom`, `test_rejects_divisible_vacuous_witness`, `proofmark verify --paranoid` | `AuditAxioms.lean` piped into `proofmark-verify --audit-axioms` |
+
+## Flagship Kernels (Lean-Certified)
+
+1. `rmsnorm_bi` (`Proofmark.Flagship.rmsnorm_bi_certified`) — Batch-Invariant RMSNorm
+2. `gemm_fixed_tree` (`Proofmark.Flagship.gemm_fixed_tree_certified`) — Fixed-Tree GEMM
+3. `online_softmax_splitkv` (`Proofmark.Flagship.online_softmax_splitkv_certified`) — Guarded Online Softmax + Split-KV Combine
+4. `selective_ssm_associative_scan` (`Proofmark.Flagship.selective_ssm_scan_certified`) — Exported to `chronicle-impact`
+5. `rolling_lob_ofi_imbalance` (`Proofmark.Flagship.rolling_lob_ofi_certified`) — Exported to `chronicle-impact`
+6. `fused_rotary_ce_lse` (`Proofmark.Flagship.fused_rotary_ce_lse_certified`) — Fused Rotary + Cross-Entropy LogSumExp
