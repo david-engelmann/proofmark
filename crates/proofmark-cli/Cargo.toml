@@ -1,0 +1,25 @@
+[package]
+name = "proofmark"
+description = "CLI for proof-gated non-associative e-graph GPU kernel superoptimization and certification"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "proofmark"
+path = "src/main.rs"
+
+[dependencies]
+proofmark-ptx = { version = "0.1.0", path = "../proofmark-ptx" }
+proofmark-egraph = { version = "0.1.0", path = "../proofmark-egraph" }
+proofmark-lean = { version = "0.1.0", path = "../proofmark-lean" }
+proofmark-cert = { version = "0.1.0", path = "../proofmark-cert" }
+proofmark-arrow = { version = "0.1.0", path = "../proofmark-arrow" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+thiserror.workspace = true

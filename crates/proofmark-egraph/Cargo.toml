@@ -1,0 +1,18 @@
+[package]
+name = "proofmark-egraph"
+description = "Closed-loop proof-gated non-associative IEEE-754 e-graph superoptimizer built on egglog 3.0.0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+egglog.workspace = true
+proofmark-ptx = { version = "0.1.0", path = "../proofmark-ptx" }
+proofmark-lean = { version = "0.1.0", path = "../proofmark-lean" }
+proofmark-arrow = { version = "0.1.0", path = "../proofmark-arrow" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
