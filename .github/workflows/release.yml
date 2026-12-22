@@ -39,7 +39,7 @@ jobs:
           cp target/release/proofmark dist/
           cp lean/.lake/build/bin/proofmark-verify dist/
           tar -czf "dist/proofmark-${{ github.ref_name }}-${{ matrix.target }}.tar.gz" -C dist proofmark proofmark-verify
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: dist/*.tar.gz
           generate_release_notes: true
