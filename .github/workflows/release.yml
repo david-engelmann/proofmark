@@ -21,7 +21,7 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install elan & Lean v4.36.0
@@ -39,7 +39,7 @@ jobs:
           cp target/release/proofmark dist/
           cp lean/.lake/build/bin/proofmark-verify dist/
           tar -czf "dist/proofmark-${{ github.ref_name }}-${{ matrix.target }}.tar.gz" -C dist proofmark proofmark-verify
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: dist/*.tar.gz
           generate_release_notes: true
@@ -50,8 +50,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     environment: pypi
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
           enable-cache: false
