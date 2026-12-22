@@ -547,6 +547,9 @@ pub fn superoptimize_kernel(
 
 /// Generate analytical Hopper (H100 SXM5 sm_90a) roofline rows for all 6 flagship
 /// kernels across unconstrained, naive fixed-tree, and proofmark-certified variants.
+/// Applies a simple analytical batch-utilization factor (B=1: 0.62, B=37: 0.91,
+/// B=128: 1.00) while keeping `arithmetic_intensity` and `tree_depth` strictly
+/// invariant across batch sizes (PO-04).
 /// Explicitly labeled pending Databricks H100 validation (never presented as measured).
 pub fn analytical_hopper_roofline_rows() -> Vec<RooflineRow> {
     let kernels = [
@@ -557,7 +560,7 @@ pub fn analytical_hopper_roofline_rows() -> Vec<RooflineRow> {
         "rolling_lob_ofi_imbalance",
         "fused_rotary_ce_lse",
     ];
-    let batches = [1_u32, 37, 128];
+    let batches: [(u32, f32); 3] = [(1, 0.62), (37, 0.91), (128, 1.00)];
     let mut rows = Vec::new();
     for k in kernels {
         let cands = candidates_for_kernel(k);
@@ -568,14 +571,16 @@ pub fn analytical_hopper_roofline_rows() -> Vec<RooflineRow> {
             ) {
                 continue;
             }
-            for b in batches {
+            for (b, scale) in batches {
+                let base_tf = (c.hopper_model_tflops_x100 as f32) / 100.0;
+                let base_hbm = (c.hopper_model_hbm_gbps_x10 as f32) / 10.0;
                 rows.push(RooflineRow {
                     kernel_id: c.kernel_id.clone(),
                     variant: c.variant.clone(),
                     batch_size: b,
                     arithmetic_intensity: (c.arithmetic_intensity_x100 as f32) / 100.0,
-                    achieved_tflops: (c.hopper_model_tflops_x100 as f32) / 100.0,
-                    hbm_gbps: (c.hopper_model_hbm_gbps_x10 as f32) / 10.0,
+                    achieved_tflops: (base_tf * scale * 100.0).round() / 100.0,
+                    hbm_gbps: (base_hbm * scale * 10.0).round() / 10.0,
                     tree_depth: c.tree_depth as u16,
                     certified: c.defects.is_empty(),
                 });

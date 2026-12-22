@@ -14,10 +14,23 @@ const optTrace = rawOptimize as OptimizationTrace;
 
 type TabId = "roofline" | "egraph" | "certs" | "canary";
 
-const VARIANT_META: Record<string, { label: string; color: string }> = {
-  unconstrained_atomic: { label: "Unconstrained Atomic (non-invariant)", color: "#f87171" },
+const VARIANT_META: Record<string, { label: string; color: string; hollow?: boolean }> = {
+  unconstrained_atomic: {
+    label: "Unconstrained Atomic (non-invariant)",
+    color: "#f87171",
+    hollow: true,
+  },
   naive_fixed_tree: { label: "Naive Fixed-Tree (baseline)", color: "#fbbf24" },
   proofmark_certified: { label: "proofmark Certified (Lean 4 + egglog)", color: "#34d399" },
+};
+
+const FLAGSHIP_FIXTURE_FILES: Record<string, string> = {
+  rmsnorm_bi: "01_rmsnorm_bi.ptx",
+  gemm_fixed_tree: "02_gemm_fixed_tree.ptx",
+  online_softmax_splitkv: "03_online_softmax_splitkv.ptx",
+  selective_ssm_associative_scan: "04_selective_ssm_associative_scan.ptx",
+  rolling_lob_ofi_imbalance: "05_rolling_lob_ofi_imbalance.ptx",
+  fused_rotary_ce_lse: "06_fused_rotary_ce_lse.ptx",
 };
 
 export function App() {
@@ -26,6 +39,35 @@ export function App() {
   const [selectedKernel, setSelectedKernel] = useState<string>(
     bundle.certificates[0]?.payload.kernel_id ?? "rmsnorm_bi",
   );
+  const [copiedKernel, setCopiedKernel] = useState<string | null>(null);
+
+  const handleDownloadCert = (cert: ProofCertificate) => {
+    const json = JSON.stringify(cert, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${cert.payload.kernel_id}.proofmark.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyVerifyCmd = async (cert: ProofCertificate) => {
+    const kid = cert.payload.kernel_id;
+    const ptxFile = FLAGSHIP_FIXTURE_FILES[kid] ?? `${kid}.ptx`;
+    const cmd = `proofmark verify fixtures/flagship/${ptxFile} --cert artifacts/certs/${kid}.proofmark.json --paranoid`;
+    try {
+      await navigator.clipboard.writeText(cmd);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts.
+    }
+    setCopiedKernel(kid);
+    window.setTimeout(() => {
+      setCopiedKernel((prev) => (prev === kid ? null : prev));
+    }, 2000);
+  };
 
   const rooflineRows = useMemo(
     () => bundle.roofline.filter((r) => r.batch_size === batchFilter),
@@ -200,6 +242,9 @@ export function App() {
                 {b === 37 ? " (witness)" : ""}
               </button>
             ))}
+            <span className="badge ok" style={{ marginLeft: "auto" }}>
+              PO-04: tree_depth invariant across B=1, 37, 128
+            </span>
           </div>
 
           <RooflineChart rows={rooflineRows} />
@@ -207,7 +252,14 @@ export function App() {
           <div className="legend">
             {Object.entries(VARIANT_META).map(([key, meta]) => (
               <span key={key}>
-                <span className="dot" style={{ background: meta.color }} />
+                <span
+                  className="dot"
+                  style={
+                    meta.hollow
+                      ? { background: "transparent", border: `2px solid ${meta.color}` }
+                      : { background: meta.color }
+                  }
+                />
                 {meta.label}
               </span>
             ))}
@@ -304,7 +356,7 @@ export function App() {
                   <span className="kv-key">jcs_sha256</span>
                   <span className="kv-val">{selectedCert.payload_jcs_sha256}</span>
                   <span className="kv-key">ed25519_sig</span>
-                  <span className="kv-val">{selectedCert.signature_hex.slice(0, 64)}...</span>
+                  <span className="kv-val">{selectedCert.signature_hex.slice(0, 48)}...</span>
                   <span className="kv-key">axioms_used</span>
                   <span className="kv-val">{selectedCert.payload.axioms_used.join(", ")}</span>
                 </div>
@@ -314,6 +366,19 @@ export function App() {
                       {ob} PASS
                     </span>
                   ))}
+                </div>
+                <div className="cert-actions">
+                  <button className="btn-sm" onClick={() => handleDownloadCert(selectedCert)}>
+                    Download .proofmark.json
+                  </button>
+                  <button
+                    className="btn-sm"
+                    onClick={() => void handleCopyVerifyCmd(selectedCert)}
+                  >
+                    {copiedKernel === selectedCert.payload.kernel_id
+                      ? "Copied!"
+                      : "Copy proofmark verify --paranoid"}
+                  </button>
                 </div>
               </div>
             )}

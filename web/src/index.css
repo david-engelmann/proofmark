@@ -333,9 +333,15 @@ th {
   overflow-x: auto;
 }
 
+.svg-wrap svg {
+  display: block;
+  margin: 0 auto;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
   margin-top: 10px;
   font-family: var(--mono);
@@ -349,6 +355,32 @@ th {
   height: 10px;
   border-radius: 50%;
   margin-right: 6px;
+  vertical-align: middle;
+}
+
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-sm {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-elev);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.btn-sm:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .footer {
