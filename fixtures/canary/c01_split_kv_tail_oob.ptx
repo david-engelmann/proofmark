@@ -1,0 +1,41 @@
+// Canary c01: Split-KV unmasked vectorized tail load OOB (PO-01)
+// Expected conviction: PO-01 (unmasked ld.global.v4.f32 overflows non-divisible N=257)
+// @proofmark kernel_id=c01_split_kv_tail_oob
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:4096
+// @proofmark tree_sig=online_lse_tree_d8
+// @proofmark tree_depth=8
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry c01_split_kv_tail_oob(
+    .param .u64 x_ptr,
+    .param .u64 y_ptr,
+    .param .u32 n_cols
+)
+{
+    .reg .u32 %r<8>;
+    .reg .u64 %rd<6>;
+    .reg .f32 %f<8>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [x_ptr];
+    ld.param.u64 %rd2, [y_ptr];
+    ld.param.u32 %r1, [n_cols];
+    mov.u32 %r2, %tid.x;
+    mul.wide.u32 %rd3, %r2, 16;
+    add.u64 %rd4, %rd1, %rd3;
+    // DEFECT: unmasked vec4 load overflows when N=257 (lane 64 reads [256..260))
+    ld.global.v4.f32 {%f1, %f2, %f3, %f4}, [%rd4];
+    add.rn.f32 %f5, %f1, %f2;
+    add.rn.f32 %f6, %f3, %f4;
+    add.rn.f32 %f7, %f5, %f6;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd5, %r2, 4;
+    add.u64 %rd5, %rd2, %rd5;
+    @%p1 st.global.f32 [%rd5], %f7;
+    ret;
+}

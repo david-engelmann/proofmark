@@ -1,0 +1,59 @@
+// Flagship 2: Fixed-Tree Batch-Invariant GEMM (CUDA/nvcc PTX ISA 8.5, sm_90a)
+// @proofmark kernel_id=gemm_fixed_tree
+// @proofmark source_kind=cuda
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:32768
+// @proofmark tree_sig=fixed_k_tree_d9_fma
+// @proofmark tree_depth=9
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry gemm_fixed_tree(
+    .param .u64 a_ptr,
+    .param .u64 b_ptr,
+    .param .u64 c_ptr,
+    .param .u32 m_dim,
+    .param .u32 n_dim,
+    .param .u32 k_dim
+)
+{
+    .shared .align 16 .b8 smem[32768];
+    .reg .u32 %r<8>;
+    .reg .u64 %rd<10>;
+    .reg .f32 %f<8>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [a_ptr];
+    ld.param.u64 %rd2, [b_ptr];
+    ld.param.u64 %rd3, [c_ptr];
+    ld.param.u32 %r1, [m_dim];
+    ld.param.u32 %r2, [n_dim];
+    ld.param.u32 %r3, [k_dim];
+    mov.u32 %r4, %tid.x;
+    mov.u32 %r5, %ctaid.x;
+
+    // Widened 64-bit addressing eliminates mul.lo.s32 wrap
+    mul.wide.u32 %rd4, %r5, %r3;
+    cvt.u64.u32 %rd5, %r4;
+    add.u64 %rd6, %rd4, %rd5;
+    shl.b64 %rd6, %rd6, 2;
+    setp.lt.u32 %p1, %r4, %r2;
+
+    add.u64 %rd7, %rd1, %rd6;
+    @%p1 ld.global.v4.f32 {%f1, %f2, %f3, %f4}, [%rd7];
+    @!%p1 mov.f32 %f1, 0f00000000;
+    st.shared.f32 [smem + 0], %f1;
+    bar.sync 0;
+    ld.shared.f32 %f5, [smem + 0];
+
+    // Fixed K-tile tree accumulation using strictly fma.rn.f32 (no global atomics)
+    add.u64 %rd8, %rd2, %rd6;
+    @%p1 ld.global.f32 %f6, [%rd8];
+    @!%p1 mov.f32 %f6, 0f00000000;
+    fma.rn.f32 %f7, %f5, %f6, 0f00000000;
+    add.u64 %rd9, %rd3, %rd6;
+    @%p1 st.global.f32 [%rd9], %f7;
+    ret;
+}

@@ -1,0 +1,41 @@
+// Canary c08: Online softmax all-(-inf) leading tile hazard (PO-03)
+// Expected conviction: PO-03 (ex2.approx.f32 lacks all-(-inf) leading-tile guard)
+// @proofmark kernel_id=c08_softmax_all_neginf_nan
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:4096
+// @proofmark tree_sig=online_lse_tree_d8
+// @proofmark tree_depth=8
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry c08_softmax_all_neginf_nan(
+    .param .u64 x_ptr,
+    .param .u64 y_ptr,
+    .param .u32 n_cols
+)
+{
+    .reg .u32 %r<5>;
+    .reg .u64 %rd<6>;
+    .reg .f32 %f<8>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [x_ptr];
+    ld.param.u64 %rd2, [y_ptr];
+    ld.param.u32 %r1, [n_cols];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd3, %r2, 4;
+    add.u64 %rd4, %rd1, %rd3;
+    @%p1 ld.global.f32 %f1, [%rd4];
+    mov.f32 %f2, 0fFF800000;
+    max.f32 %f3, %f1, %f2;
+    // DEFECT: (-inf) - (-inf) produces NaN entering ex2.approx.f32
+    sub.rn.f32 %f4, %f1, %f3;
+    ex2.approx.f32 %f5, %f4;
+    add.u64 %rd5, %rd2, %rd3;
+    @%p1 st.global.f32 [%rd5], %f5;
+    ret;
+}

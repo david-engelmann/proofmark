@@ -1,0 +1,41 @@
+// Canary c05: bar.warp.sync used instead of bar.sync for cross-warp shared memory (PO-02)
+// Expected conviction: PO-02 (bar.warp.sync cannot order warp 0 write and warp 1 read)
+// @proofmark kernel_id=c05_warpsync_cross_warp_race
+// @proofmark source_kind=cuda
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:4096
+// @proofmark tree_sig=bfly_tree_d7
+// @proofmark tree_depth=7
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry c05_warpsync_cross_warp_race(
+    .param .u64 x_ptr,
+    .param .u64 y_ptr,
+    .param .u32 n_cols
+)
+{
+    .shared .align 16 .b8 smem[4096];
+    .reg .u32 %r<6>;
+    .reg .u64 %rd<6>;
+    .reg .f32 %f<3>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [x_ptr];
+    ld.param.u64 %rd2, [y_ptr];
+    ld.param.u32 %r1, [n_cols];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd3, %r2, 4;
+    add.u64 %rd4, %rd1, %rd3;
+    @%p1 ld.global.f32 %f1, [%rd4];
+    st.shared.f32 [smem + 0], %f1;
+    // DEFECT: warp-only sync does not establish CTA-wide happens-before
+    bar.warp.sync 0xffffffff;
+    ld.shared.f32 %f2, [smem + 0];
+    add.u64 %rd5, %rd2, %rd3;
+    @%p1 st.global.f32 [%rd5], %f2;
+    ret;
+}

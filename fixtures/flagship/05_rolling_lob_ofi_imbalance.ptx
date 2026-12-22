@@ -1,0 +1,61 @@
+// Flagship 5: RollingLOBImbalance (fixed-tree L3 OFI feature kernel for chronicle-impact)
+// @proofmark kernel_id=rolling_lob_ofi_imbalance
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:8192
+// @proofmark tree_sig=fixed_window_tree_d5
+// @proofmark tree_depth=5
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry rolling_lob_ofi_imbalance(
+    .param .u64 bid_ptr,
+    .param .u64 ask_ptr,
+    .param .u64 ofi_ptr,
+    .param .u32 n_events
+)
+{
+    .shared .align 16 .b8 smem[8192];
+    .reg .u32 %r<6>;
+    .reg .u64 %rd<8>;
+    .reg .f32 %f<10>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [bid_ptr];
+    ld.param.u64 %rd2, [ask_ptr];
+    ld.param.u64 %rd3, [ofi_ptr];
+    ld.param.u32 %r1, [n_events];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd4, %r2, 4;
+
+    add.u64 %rd5, %rd1, %rd4;
+    add.u64 %rd6, %rd2, %rd4;
+    @%p1 ld.global.f32 %f1, [%rd5];
+    @%p1 ld.global.f32 %f2, [%rd6];
+    @!%p1 mov.f32 %f1, 0f00000000;
+    @!%p1 mov.f32 %f2, 0f00000000;
+
+    sub.rn.f32 %f3, %f1, %f2;
+    st.shared.f32 [smem + 0], %f3;
+    bar.sync 0;
+    ld.shared.f32 %f4, [smem + 0];
+
+    // Fixed depth-5 window reduction tree across L1..L10 levels
+    shfl.sync.bfly.b32 %f5, %f4, 16, 0x1f, 0xffffffff;
+    add.rn.f32 %f4, %f4, %f5;
+    shfl.sync.bfly.b32 %f5, %f4, 8, 0x1f, 0xffffffff;
+    add.rn.f32 %f4, %f4, %f5;
+    shfl.sync.bfly.b32 %f5, %f4, 4, 0x1f, 0xffffffff;
+    add.rn.f32 %f4, %f4, %f5;
+    shfl.sync.bfly.b32 %f5, %f4, 2, 0x1f, 0xffffffff;
+    add.rn.f32 %f4, %f4, %f5;
+    shfl.sync.bfly.b32 %f5, %f4, 1, 0x1f, 0xffffffff;
+    add.rn.f32 %f4, %f4, %f5;
+
+    add.u64 %rd7, %rd3, %rd4;
+    @%p1 st.global.f32 [%rd7], %f4;
+    ret;
+}

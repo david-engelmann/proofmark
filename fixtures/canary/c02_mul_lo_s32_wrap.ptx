@@ -1,0 +1,42 @@
+// Canary c02: 32-bit mul.lo.s32 address wrap hazard (PO-01)
+// Expected conviction: PO-01 (mul.lo.s32 wraps at M=46341, K=46341 without 64-bit widening)
+// @proofmark kernel_id=c02_mul_lo_s32_wrap
+// @proofmark source_kind=cuda
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:4096
+// @proofmark tree_sig=fixed_k_tree_d8
+// @proofmark tree_depth=8
+// @proofmark precond_witness=true
+
+.version 8.4
+.target sm_90
+.address_size 64
+
+.visible .entry c02_mul_lo_s32_wrap(
+    .param .u64 x_ptr,
+    .param .u64 y_ptr,
+    .param .u32 m_dim,
+    .param .u32 k_dim
+)
+{
+    .reg .u32 %r<8>;
+    .reg .u64 %rd<6>;
+    .reg .f32 %f<4>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [x_ptr];
+    ld.param.u64 %rd2, [y_ptr];
+    ld.param.u32 %r1, [m_dim];
+    ld.param.u32 %r2, [k_dim];
+    mov.u32 %r3, %ctaid.x;
+    mov.u32 %r4, %tid.x;
+    // DEFECT: 32-bit signed product wraps without mul.wide
+    mul.lo.s32 %r5, %r3, %r2;
+    add.s32 %r6, %r5, %r4;
+    setp.lt.s32 %p1, %r6, %r1;
+    cvt.u64.u32 %rd3, %r6;
+    shl.b64 %rd4, %rd3, 2;
+    add.u64 %rd5, %rd1, %rd4;
+    @%p1 ld.global.f32 %f1, [%rd5];
+    @%p1 st.global.f32 [%rd2], %f1;
+    ret;
+}

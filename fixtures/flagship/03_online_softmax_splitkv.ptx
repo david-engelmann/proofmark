@@ -1,0 +1,55 @@
+// Flagship 3: Guarded Online Softmax + Fixed-Order Split-KV Combine (Triton PTX ISA 8.5, sm_90a)
+// @proofmark kernel_id=online_softmax_splitkv
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:16384
+// @proofmark tree_sig=online_lse_tree_d8
+// @proofmark tree_depth=8
+// @proofmark precond_witness=true
+// @proofmark guarded_all_neginf=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry online_softmax_splitkv(
+    .param .u64 qk_ptr,
+    .param .u64 out_ptr,
+    .param .u32 n_cols
+)
+{
+    .shared .align 16 .b8 smem[16384];
+    .reg .u32 %r<6>;
+    .reg .u64 %rd<6>;
+    .reg .f32 %f<10>;
+    .reg .pred %p<3>;
+
+    ld.param.u64 %rd1, [qk_ptr];
+    ld.param.u64 %rd2, [out_ptr];
+    ld.param.u32 %r1, [n_cols];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd3, %r2, 4;
+    add.u64 %rd4, %rd1, %rd3;
+    @%p1 ld.global.f32 %f1, [%rd4];
+    @!%p1 mov.f32 %f1, 0fFF800000;
+
+    st.shared.f32 [smem + 0], %f1;
+    bar.sync 0;
+    ld.shared.f32 %f2, [smem + 0];
+
+    // Guard all-(-inf) leading tile: if max == -inf, substitute 0.0 before ex2
+    mov.f32 %f3, 0fFF800000;
+    max.f32 %f4, %f1, %f2;
+    setp.eq.f32 %p2, %f4, %f3;
+    sub.rn.f32 %f5, %f1, %f4;
+    selp.f32 %f6, 0f00000000, %f5, %p2;
+    ex2.approx.f32 %f7, %f6;
+
+    // Guard positive denominator before reciprocal/div
+    max.f32 %f8, %f7, 0f33800000;
+    div.rn.f32 %f9, %f7, %f8;
+
+    add.u64 %rd5, %rd2, %rd3;
+    @%p1 st.global.f32 [%rd5], %f9;
+    ret;
+}

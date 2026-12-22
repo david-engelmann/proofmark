@@ -1,0 +1,17 @@
+{
+  "suite": "CanarySuite-12",
+  "canaries": [
+    { "file": "c01_split_kv_tail_oob.ptx", "expected_obligation": "PO-01", "defect": "unmasked vec4 Split-KV tail load OOB" },
+    { "file": "c02_mul_lo_s32_wrap.ptx", "expected_obligation": "PO-01", "defect": "32-bit mul.lo.s32 address wrap" },
+    { "file": "c03_unmasked_tail_block.ptx", "expected_obligation": "PO-01", "defect": "unmasked tail block global load/store" },
+    { "file": "c04_raw_smem_race.ptx", "expected_obligation": "PO-02", "defect": "intra-CTA shared-memory RAW race (missing bar.sync)" },
+    { "file": "c05_warpsync_cross_warp_race.ptx", "expected_obligation": "PO-02", "defect": "bar.warp.sync used for cross-warp shared memory" },
+    { "file": "c06_divergent_bar_sync.ptx", "expected_obligation": "PO-02", "defect": "predicated thread-divergent bar.sync" },
+    { "file": "c07_fma_neg_var_rsqrt_nan.ptx", "expected_obligation": "PO-03", "defect": "negative FMA variance cancellation into rsqrt -> NaN" },
+    { "file": "c08_softmax_all_neginf_nan.ptx", "expected_obligation": "PO-03", "defect": "all-(-inf) leading-tile online softmax NaN" },
+    { "file": "c09_fma_mul_add_conflation.ptx", "expected_obligation": "PO-03", "defect": "illegal fma.rn vs mul.rn+add.rn conflation" },
+    { "file": "c10_global_float_atomic.ptx", "expected_obligation": "PO-04", "defect": "global float atomic breaks batch-invariance" },
+    { "file": "c11_batch_dependent_splitk.ptx", "expected_obligation": "PO-04", "defect": "batch-dependent Split-K tree divergence" },
+    { "file": "c12_shared_bank_oob.ptx", "expected_obligation": "PO-01", "defect": "shared-memory bank stride exceeds static smem allocation" }
+  ]
+}

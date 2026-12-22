@@ -1,0 +1,33 @@
+// Canary c03: Unmasked tail block load/store on non-divisible shape (PO-01)
+// Expected conviction: PO-01 (no predicate bounds guard on non-divisible (37, 129, 257, 513))
+// @proofmark kernel_id=c03_unmasked_tail_block
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:4096
+// @proofmark tree_sig=bfly_tree_d7
+// @proofmark tree_depth=7
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry c03_unmasked_tail_block(
+    .param .u64 x_ptr,
+    .param .u64 y_ptr
+)
+{
+    .reg .u32 %r<4>;
+    .reg .u64 %rd<5>;
+    .reg .f32 %f<3>;
+
+    ld.param.u64 %rd1, [x_ptr];
+    ld.param.u64 %rd2, [y_ptr];
+    mov.u32 %r1, %tid.x;
+    mul.wide.u32 %rd3, %r1, 4;
+    add.u64 %rd4, %rd1, %rd3;
+    // DEFECT: unmasked load on non-divisible tail block
+    ld.global.f32 %f1, [%rd4];
+    add.u64 %rd4, %rd2, %rd3;
+    st.global.f32 [%rd4], %f1;
+    ret;
+}

@@ -1,0 +1,36 @@
+// Canary c10: Forbidden global floating-point atomic reduction (PO-04)
+// Expected conviction: PO-04 (atom.global.add.f32 breaks batch-invariant reduction order)
+// @proofmark kernel_id=c10_global_float_atomic
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:4096
+// @proofmark tree_sig=atomic_unordered
+// @proofmark tree_depth=8
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry c10_global_float_atomic(
+    .param .u64 x_ptr,
+    .param .u64 y_ptr,
+    .param .u32 n_cols
+)
+{
+    .reg .u32 %r<5>;
+    .reg .u64 %rd<6>;
+    .reg .f32 %f<4>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [x_ptr];
+    ld.param.u64 %rd2, [y_ptr];
+    ld.param.u32 %r1, [n_cols];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd3, %r2, 4;
+    add.u64 %rd4, %rd1, %rd3;
+    @%p1 ld.global.f32 %f1, [%rd4];
+    // DEFECT: inter-CTA float atomic breaks deterministic summation tree
+    @%p1 atom.global.add.f32 %f2, [%rd2], %f1;
+    ret;
+}

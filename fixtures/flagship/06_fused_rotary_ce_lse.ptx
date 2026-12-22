@@ -1,0 +1,66 @@
+// Flagship 6: Fused Rotary + Cross-Entropy LogSumExp (Triton PTX ISA 8.5, sm_90a)
+// @proofmark kernel_id=fused_rotary_ce_lse
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:16384
+// @proofmark tree_sig=rotary_lse_tree_d8
+// @proofmark tree_depth=8
+// @proofmark precond_witness=true
+// @proofmark guarded_all_neginf=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry fused_rotary_ce_lse(
+    .param .u64 logits_ptr,
+    .param .u64 cos_ptr,
+    .param .u64 sin_ptr,
+    .param .u64 loss_ptr,
+    .param .u32 vocab
+)
+{
+    .shared .align 16 .b8 smem[16384];
+    .reg .u32 %r<6>;
+    .reg .u64 %rd<9>;
+    .reg .f32 %f<12>;
+    .reg .pred %p<3>;
+
+    ld.param.u64 %rd1, [logits_ptr];
+    ld.param.u64 %rd2, [cos_ptr];
+    ld.param.u64 %rd3, [sin_ptr];
+    ld.param.u64 %rd4, [loss_ptr];
+    ld.param.u32 %r1, [vocab];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd5, %r2, 4;
+
+    add.u64 %rd6, %rd1, %rd5;
+    add.u64 %rd7, %rd2, %rd5;
+    add.u64 %rd8, %rd3, %rd5;
+    @%p1 ld.global.f32 %f1, [%rd6];
+    @%p1 ld.global.f32 %f2, [%rd7];
+    @%p1 ld.global.f32 %f3, [%rd8];
+    @!%p1 mov.f32 %f1, 0fFF800000;
+    @!%p1 mov.f32 %f2, 0f3F800000;
+    @!%p1 mov.f32 %f3, 0f00000000;
+
+    // Rotary mixing via explicit fma.rn.f32 (never conflated with mul+add)
+    fma.rn.f32 %f4, %f1, %f2, %f3;
+    st.shared.f32 [smem + 0], %f4;
+    bar.sync 0;
+    ld.shared.f32 %f5, [smem + 0];
+
+    // Guarded logsumexp against all-(-inf) leading tile and lg2(<=0)
+    mov.f32 %f6, 0fFF800000;
+    max.f32 %f7, %f4, %f5;
+    setp.eq.f32 %p2, %f7, %f6;
+    sub.rn.f32 %f8, %f4, %f7;
+    selp.f32 %f9, 0f00000000, %f8, %p2;
+    ex2.approx.f32 %f10, %f9;
+    max.f32 %f10, %f10, 0f33800000;
+    lg2.approx.f32 %f11, %f10;
+
+    add.u64 %rd6, %rd4, %rd5;
+    @%p1 st.global.f32 [%rd6], %f11;
+    ret;
+}

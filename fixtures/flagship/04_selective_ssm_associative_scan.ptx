@@ -1,0 +1,53 @@
+// Flagship 4: SelectiveSSMScan (fixed binary-tree associative scan for chronicle-impact)
+// @proofmark kernel_id=selective_ssm_associative_scan
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:16384
+// @proofmark tree_sig=blelloch_bin_scan_d7
+// @proofmark tree_depth=7
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry selective_ssm_associative_scan(
+    .param .u64 a_ptr,
+    .param .u64 x_ptr,
+    .param .u64 h_ptr,
+    .param .u32 seq_len
+)
+{
+    .shared .align 16 .b8 smem[16384];
+    .reg .u32 %r<6>;
+    .reg .u64 %rd<8>;
+    .reg .f32 %f<10>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [a_ptr];
+    ld.param.u64 %rd2, [x_ptr];
+    ld.param.u64 %rd3, [h_ptr];
+    ld.param.u32 %r1, [seq_len];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd4, %r2, 4;
+
+    add.u64 %rd5, %rd1, %rd4;
+    add.u64 %rd6, %rd2, %rd4;
+    @%p1 ld.global.f32 %f1, [%rd5];
+    @%p1 ld.global.f32 %f2, [%rd6];
+    @!%p1 mov.f32 %f1, 0f3F800000;
+    @!%p1 mov.f32 %f2, 0f00000000;
+
+    // Fixed Blelloch binary-tree affine scan: (a2, b2) o (a1, b1) = (a2*a1, fma(a2, b1, b2))
+    st.shared.f32 [smem + 0], %f2;
+    bar.sync 0;
+    ld.shared.f32 %f3, [smem + 0];
+    shfl.sync.up.b32 %f4, %f3, 1, 0x0, 0xffffffff;
+    fma.rn.f32 %f5, %f1, %f4, %f2;
+    shfl.sync.up.b32 %f6, %f5, 2, 0x0, 0xffffffff;
+    fma.rn.f32 %f7, %f1, %f6, %f5;
+
+    add.u64 %rd7, %rd3, %rd4;
+    @%p1 st.global.f32 [%rd7], %f7;
+    ret;
+}

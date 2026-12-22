@@ -1,0 +1,41 @@
+// Canary c07: Negative FMA variance cancellation reaching rsqrt -> NaN (PO-03)
+// Expected conviction: PO-03 (fma.rn variance enters rsqrt.approx.f32 without max.f32 clamp)
+// @proofmark kernel_id=c07_fma_neg_var_rsqrt_nan
+// @proofmark source_kind=triton
+// @proofmark dims=B:37,M:129,N:257,K:513,TP:2,BLOCK:128,GRID:37,SMEM_ALLOC:4096
+// @proofmark tree_sig=bfly_tree_d7_fma
+// @proofmark tree_depth=7
+// @proofmark precond_witness=true
+
+.version 8.5
+.target sm_90a
+.address_size 64
+
+.visible .entry c07_fma_neg_var_rsqrt_nan(
+    .param .u64 x_ptr,
+    .param .u64 y_ptr,
+    .param .u32 n_cols
+)
+{
+    .reg .u32 %r<5>;
+    .reg .u64 %rd<6>;
+    .reg .f32 %f<8>;
+    .reg .pred %p<2>;
+
+    ld.param.u64 %rd1, [x_ptr];
+    ld.param.u64 %rd2, [y_ptr];
+    ld.param.u32 %r1, [n_cols];
+    mov.u32 %r2, %tid.x;
+    setp.lt.u32 %p1, %r2, %r1;
+    mul.wide.u32 %rd3, %r2, 4;
+    add.u64 %rd4, %rd1, %rd3;
+    @%p1 ld.global.f32 %f1, [%rd4];
+    mov.f32 %f2, 0fBF800000;
+    // DEFECT: FMA residual can be strictly negative when mul+add is zero
+    fma.rn.f32 %f3, %f1, %f1, %f2;
+    rsqrt.approx.f32 %f4, %f3;
+    mul.rn.f32 %f5, %f1, %f4;
+    add.u64 %rd5, %rd2, %rd3;
+    @%p1 st.global.f32 [%rd5], %f5;
+    ret;
+}
