@@ -9,7 +9,7 @@ from __future__ import annotations
 
 __version__ = "0.1.0"
 
-from proofmark_gpu.certs import verify_certificate_file
+from proofmark_gpu.certs import verify_certificate_file, verify_kernel_certificate
 from proofmark_gpu.kernels.rolling_lob_ofi import rolling_lob_ofi_imbalance
 from proofmark_gpu.kernels.selective_ssm_scan import selective_ssm_associative_scan
 
@@ -47,6 +47,7 @@ __all__ = [
     "verify_ptx",
     "verify_certificate",
     "verify_certificate_file",
+    "verify_kernel_certificate",
     "optimize_kernel",
     "export_roofline_arrow",
     "selective_ssm_associative_scan",

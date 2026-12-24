@@ -86,3 +86,36 @@ def verify_certificate_file(
             ) from exc
 
     return cert
+
+
+def verify_kernel_certificate(
+    kernel_id: str,
+    *,
+    cert_dir: str | Path | None = None,
+    fixtures_dir: str | Path | None = None,
+    paranoid: bool = False,
+) -> dict[str, Any]:
+    """Resolve and verify a flagship `.proofmark.json` certificate by `kernel_id`.
+
+    Checks `<cert_dir>/<kernel_id>.proofmark.json` (defaulting to the repository's
+    `artifacts/certs/` directory) and binds it to a matching `*_<kernel_id>.ptx`
+    fixture under `fixtures_dir` (defaulting to `fixtures/flagship/`) when present.
+    """
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    c_dir = Path(cert_dir) if cert_dir is not None else repo_root / "artifacts" / "certs"
+    cert_path = c_dir / f"{kernel_id}.proofmark.json"
+    if not cert_path.is_file():
+        raise FileNotFoundError(f"certificate not found for kernel {kernel_id!r}: {cert_path}")
+
+    f_dir = Path(fixtures_dir) if fixtures_dir is not None else repo_root / "fixtures" / "flagship"
+    ptx_path: Path | None = None
+    if f_dir.is_dir():
+        matches = sorted(f_dir.glob(f"*_{kernel_id}.ptx"))
+        if not matches:
+            direct = f_dir / f"{kernel_id}.ptx"
+            if direct.is_file():
+                matches = [direct]
+        if matches:
+            ptx_path = matches[0]
+
+    return verify_certificate_file(cert_path, ptx_path, paranoid=paranoid)

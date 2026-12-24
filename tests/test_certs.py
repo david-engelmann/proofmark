@@ -8,7 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from proofmark_gpu.certs import canonicalize_json, verify_certificate_file
+from proofmark_gpu.certs import (
+    canonicalize_json,
+    verify_certificate_file,
+    verify_kernel_certificate,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -102,3 +106,15 @@ def test_verifies_exported_release_certificates_if_present() -> None:
     for cert_file in certs:
         loaded = verify_certificate_file(cert_file)
         assert loaded["payload"]["schema"] == "proofmark.cert.v1"
+
+
+def test_verify_kernel_certificate_helper() -> None:
+    cert_dir = REPO_ROOT / "artifacts" / "certs"
+    if not cert_dir.exists():
+        pytest.skip("release certs not exported yet")
+    for kernel_id in ("selective_ssm_associative_scan", "rolling_lob_ofi_imbalance"):
+        loaded = verify_kernel_certificate(kernel_id)
+        assert loaded["payload"]["kernel_id"] == kernel_id
+        assert loaded["payload"]["schema"] == "proofmark.cert.v1"
+    with pytest.raises(FileNotFoundError):
+        verify_kernel_certificate("nonexistent_kernel")

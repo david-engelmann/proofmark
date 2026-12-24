@@ -85,6 +85,28 @@ if _HAS_TRITON:
         ofi = tl.sum(diff, axis=0)
         tl.store(out_ptr + pid_b.to(tl.int64) * steps.to(tl.int64) + pid_t.to(tl.int64), ofi)
 
+    @triton.jit
+    def _rolling_lob_ofi_window_kernel(
+        level_ofi_ptr,
+        out_ptr,
+        steps,
+        window,
+        BLOCK: tl.constexpr,
+    ):
+        pid_b = tl.program_id(0)
+        pid_t = tl.program_id(1)
+        offs = tl.arange(0, BLOCK)
+        win_len = tl.minimum(pid_t + 1, window)
+        start = pid_t + 1 - win_len
+        idx = start + offs
+        mask = offs < win_len
+        base = pid_b.to(tl.int64) * steps.to(tl.int64)
+        vals = tl.load(level_ofi_ptr + base + idx.to(tl.int64), mask=mask, other=0.0).to(
+            tl.float32
+        )
+        total = tl.sum(vals, axis=0)
+        tl.store(out_ptr + base + pid_t.to(tl.int64), total)
+
 
 def rolling_lob_ofi_imbalance(
     bid_depths: np.ndarray,
@@ -105,14 +127,25 @@ def rolling_lob_ofi_imbalance(
     if use_triton:
         if not _HAS_TRITON:
             raise RuntimeError("Triton backend requested but torch/triton is not installed")
-        if window != 1:
-            return _cpu_rolling_lob_ofi(bid_depths, ask_depths, window)
+        if window < 1:
+            raise ValueError("window must be >= 1")
         bid_t = torch.as_tensor(bid_depths, dtype=torch.float32, device="cuda").contiguous()
         ask_t = torch.as_tensor(ask_depths, dtype=torch.float32, device="cuda").contiguous()
+        if bid_t.shape != ask_t.shape or bid_t.ndim != 3:
+            raise ValueError(
+                f"expected matching 3D (B, T, L) arrays, got {tuple(bid_t.shape)} and {tuple(ask_t.shape)}"
+            )
         batch, steps, levels = bid_t.shape
-        out_t = torch.empty((batch, steps), dtype=torch.float32, device="cuda")
+        level_ofi_t = torch.empty((batch, steps), dtype=torch.float32, device="cuda")
         block = triton.next_power_of_2(max(levels, 32))
-        _rolling_lob_ofi_kernel[(batch, steps)](bid_t, ask_t, out_t, steps, levels, BLOCK=block)
+        _rolling_lob_ofi_kernel[(batch, steps)](bid_t, ask_t, level_ofi_t, steps, levels, BLOCK=block)
+        if window == 1:
+            return level_ofi_t.cpu().numpy()
+        out_t = torch.empty((batch, steps), dtype=torch.float32, device="cuda")
+        win_block = triton.next_power_of_2(max(window, 32))
+        _rolling_lob_ofi_window_kernel[(batch, steps)](
+            level_ofi_t, out_t, steps, window, BLOCK=win_block
+        )
         return out_t.cpu().numpy()
 
     return _cpu_rolling_lob_ofi(bid_depths, ask_depths, window)
