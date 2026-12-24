@@ -153,3 +153,30 @@ fn verify_command_exit_codes_when_lean_built() {
     let _ = fs::remove_file(&tampered_path);
     assert_eq!(tamper_out.status.code(), Some(2));
 }
+
+#[test]
+fn verify_works_from_temp_dir_with_env_verifier_binary() {
+    let root = repo_root();
+    let lean_bin = root.join("lean/.lake/build/bin/proofmark-verify");
+    if !lean_bin.exists() {
+        return;
+    }
+
+    let rms = root.join("fixtures/flagship/01_rmsnorm_bi.ptx");
+    let cert = root.join("artifacts/certs/rmsnorm_bi.proofmark.json");
+    let out = Command::new(proofmark_bin())
+        .current_dir(std::env::temp_dir())
+        .env("PROOFMARK_VERIFY_BIN", &lean_bin)
+        .args(["verify"])
+        .arg(&rms)
+        .arg("--cert")
+        .arg(&cert)
+        .output()
+        .expect("standalone verify with PROOFMARK_VERIFY_BIN should run");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}

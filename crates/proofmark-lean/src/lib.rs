@@ -84,19 +84,77 @@ fn find_lake_binary() -> PathBuf {
     PathBuf::from("lake")
 }
 
-fn find_verifier_binary(lean_dir: &Path) -> Option<PathBuf> {
-    let built = lean_dir.join(".lake/build/bin/proofmark-verify");
-    if built.exists() { Some(built) } else { None }
+fn verifier_bin_name() -> &'static str {
+    if cfg!(windows) {
+        "proofmark-verify.exe"
+    } else {
+        "proofmark-verify"
+    }
+}
+
+/// Resolve the `proofmark-verify` executable using explicit priority order:
+/// 1. `env_override` (`PROOFMARK_VERIFY_BIN`)
+/// 2. sibling binary next to the current executable (`exe_dir`)
+/// 3. built Lean output under `lean_dir/.lake/build/bin`
+/// 4. first matching file on `PATH`
+fn resolve_verifier_binary_with(
+    env_override: Option<PathBuf>,
+    exe_dir: Option<&Path>,
+    lean_dir: Option<&Path>,
+    path_var: Option<&std::ffi::OsStr>,
+) -> Option<PathBuf> {
+    let bin_name = verifier_bin_name();
+    if let Some(p) = env_override
+        && p.is_file()
+    {
+        return Some(p);
+    }
+    if let Some(dir) = exe_dir {
+        let sibling = dir.join(bin_name);
+        if sibling.is_file() {
+            return Some(sibling);
+        }
+    }
+    if let Some(dir) = lean_dir {
+        let built = dir.join(".lake/build/bin").join(bin_name);
+        if built.is_file() {
+            return Some(built);
+        }
+    }
+    if let Some(paths) = path_var {
+        for dir in std::env::split_paths(paths) {
+            let candidate = dir.join(bin_name);
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    None
+}
+
+fn find_verifier_binary(lean_dir: Option<&Path>) -> Option<PathBuf> {
+    let env_override = std::env::var_os("PROOFMARK_VERIFY_BIN").map(PathBuf::from);
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(Path::to_path_buf));
+    let path_var = std::env::var_os("PATH");
+    resolve_verifier_binary_with(
+        env_override,
+        exe_dir.as_deref(),
+        lean_dir,
+        path_var.as_deref(),
+    )
 }
 
 /// Invoke the compiled Lean v4.36.0 `proofmark-verify` executable on a KernelIR.
+/// Works standalone when `proofmark-verify` is provided via `PROOFMARK_VERIFY_BIN`,
+/// next to the current executable, or on `PATH` (without requiring `lean/lakefile.toml`).
 /// Fails closed if the binary is absent, crashes, or emits invalid JSON.
 pub fn verify_kernel_ir(ir: &KernelIR, lean_dir: Option<&Path>) -> Result<LeanVerdict, LeanError> {
-    let dir = find_lean_dir(lean_dir)
-        .ok_or_else(|| LeanError::BinaryNotFound("lean/lakefile.toml not found".to_string()))?;
+    let resolved_dir = find_lean_dir(lean_dir);
     let ir_json = serde_json::to_string(ir)?;
 
-    let output = if let Some(bin) = find_verifier_binary(&dir) {
+    let output = if let Some(bin) = find_verifier_binary(resolved_dir.as_deref()) {
         let mut child = Command::new(bin)
             .arg("--stdin")
             .stdin(Stdio::piped())
@@ -108,6 +166,11 @@ pub fn verify_kernel_ir(ir: &KernelIR, lean_dir: Option<&Path>) -> Result<LeanVe
         }
         child.wait_with_output()?
     } else {
+        let dir = resolved_dir.ok_or_else(|| {
+            LeanError::BinaryNotFound(
+                "proofmark-verify binary and lean/lakefile.toml not found".to_string(),
+            )
+        })?;
         let lake = find_lake_binary();
         let mut child = Command::new(lake)
             .current_dir(&dir)
@@ -163,7 +226,7 @@ pub fn run_axiom_audit(lean_dir: Option<&Path>) -> Result<AxiomAuditResult, Lean
     tmp.write_all(&lean_out.stdout)?;
     tmp.flush()?;
 
-    let check_out = if let Some(bin) = find_verifier_binary(&dir) {
+    let check_out = if let Some(bin) = find_verifier_binary(Some(&dir)) {
         Command::new(bin)
             .arg("--audit-axioms")
             .arg(tmp.path())
@@ -179,4 +242,59 @@ pub fn run_axiom_audit(lean_dir: Option<&Path>) -> Result<AxiomAuditResult, Lean
     let stdout = String::from_utf8_lossy(&check_out.stdout);
     let result: AxiomAuditResult = serde_json::from_str(&stdout)?;
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn resolves_verifier_binary_in_priority_order() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let bin_name = verifier_bin_name();
+
+        let path_dir = root.path().join("path_dir");
+        let lean_dir = root.path().join("lean_dir");
+        let lean_bin_dir = lean_dir.join(".lake/build/bin");
+        let exe_dir = root.path().join("exe_dir");
+        let override_bin = root.path().join("override_bin");
+
+        fs::create_dir_all(&path_dir).expect("mkdir path_dir");
+        fs::create_dir_all(&lean_bin_dir).expect("mkdir lean_bin_dir");
+        fs::create_dir_all(&exe_dir).expect("mkdir exe_dir");
+
+        let path_bin = path_dir.join(bin_name);
+        let lean_bin = lean_bin_dir.join(bin_name);
+        let exe_bin = exe_dir.join(bin_name);
+        fs::write(&path_bin, b"path").expect("write path_bin");
+        fs::write(&lean_bin, b"lean").expect("write lean_bin");
+        fs::write(&exe_bin, b"exe").expect("write exe_bin");
+        fs::write(&override_bin, b"override").expect("write override_bin");
+
+        let path_os = std::env::join_paths([&path_dir]).expect("join_paths");
+
+        assert_eq!(
+            resolve_verifier_binary_with(
+                Some(override_bin.clone()),
+                Some(&exe_dir),
+                Some(&lean_dir),
+                Some(&path_os),
+            ),
+            Some(override_bin)
+        );
+        assert_eq!(
+            resolve_verifier_binary_with(None, Some(&exe_dir), Some(&lean_dir), Some(&path_os),),
+            Some(exe_bin)
+        );
+        assert_eq!(
+            resolve_verifier_binary_with(None, None, Some(&lean_dir), Some(&path_os)),
+            Some(lean_bin)
+        );
+        assert_eq!(
+            resolve_verifier_binary_with(None, None, None, Some(&path_os)),
+            Some(path_bin)
+        );
+        assert_eq!(resolve_verifier_binary_with(None, None, None, None), None);
+    }
 }
