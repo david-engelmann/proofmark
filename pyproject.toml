@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "proofmark-gpu"
 version = "0.1.0"
-description = "Proof-gated non-associative e-graph GPU kernel superoptimizer and fail-closed Lean 4 / Ed25519 certificate verifier"
+description = "Proof-gated GPU kernel superoptimizer: non-associative egglog e-graphs, zero-Mathlib Lean 4 proofs, and fail-closed Ed25519 PTX certificates"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"

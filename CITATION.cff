@@ -7,7 +7,7 @@ authors:
     given-names: David
 repository-code: "https://github.com/david-engelmann/proofmark"
 url: "https://david-engelmann.github.io/proofmark/"
-abstract: "Proof-gated non-associative e-graph superoptimizer for GPU kernels combining egglog 3.0.0, Lean v4.36.0 formal verification, Triton/CUDA PTX lifting, RFC 8785 Ed25519 proof certificates, and Apache Arrow roofline exports."
+abstract: "Proof-gated GPU kernel superoptimizer: non-associative egglog 3.0.0 e-graphs, zero-Mathlib Lean v4.36.0 proofs, fail-closed RFC 8785 Ed25519 PTX certificates, and Apache Arrow 60.2 roofline exports."
 keywords:
   - gpu
   - ptx

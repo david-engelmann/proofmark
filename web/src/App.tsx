@@ -88,9 +88,9 @@ export function App() {
             <h1>proofmark</h1>
           </div>
           <p className="subtitle">
-            Proof-Gated Non-Associative E-Graph GPU Kernel Superoptimization — coupling{" "}
-            <code>egglog 3.0.0</code> equality saturation with Lean <code>v4.36.0</code>{" "}
-            counterexample pruning and fail-closed RFC 8785 / Ed25519 certificates.
+            Superoptimize GPU kernels without silently breaking IEEE-754 determinism, memory
+            bounds, or thread safety — non-associative <code>egglog 3.0.0</code> e-graphs,
+            zero-Mathlib Lean <code>v4.36.0</code> proofs, and fail-closed Ed25519 PTX certificates.
           </p>
         </div>
         <div className="badge-row">
